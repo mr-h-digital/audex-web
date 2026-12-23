@@ -77,6 +77,24 @@ The two approved existing-account complimentary grants are bound and verified by
 
 ## What the app does
 
+### Workspace interaction patterns
+
+Audit setup is a single guided page: site/date, checklist and visible required/optional services, then a review summary with the exact check count. Required service locks, template selection, frozen snapshots and scoring remain authoritative; a neutral check-count panel is not a compliance approval. The full baseline remains available.
+
+The checklist opens the first unfinished section. Answer cards use visible native radios, full response labels and explicit selected text. Section completion includes required not-applicable explanations, while the separate answered count still reflects recorded responses. Draft scores are labelled provisional. Users can show checks needing attention (unanswered, missing explanations, partial/non-compliant), expand/collapse sections and return to the next unfinished check. Finalisation uses a keyboard-accessible native confirmation dialog and is blocked while a photo is saving.
+
+Saved work separates drafts and completed audits with site search and state filtering. Drafts remain device-local; only confirmed uploads are labelled uploaded. Photo attachment is keyboard-operable, previews can be enlarged/downloaded, unavailable photos expose retry feedback and removal requires confirmation. Audit PDF, dashboard-summary PDF and advanced JSON exports are separately labelled.
+
+Mobile navigation includes a labelled Settings destination. Settings has section links; profile, site and training-topic edits prompt Save/Discard/Stay before in-app navigation or starting a tour, and warn on closing/reloading the tab. Guarded navigation waits for queued account writes after saving. Audit answers continue to autosave independently. Account password/email forms still use explicit submit actions. Subscription summaries expose access, usage and reconnect dates without changing entitlements or payment rules. Training comparisons describe association rather than causation.
+
+Presentation refinements live in `src/workspace.css`, loaded after the existing theme/onboarding styles. Preserve light/dark theme tokens, visible keyboard focus, touch targets, responsive reflow and reduced-motion support when extending these patterns.
+
+The Sites page stacks its cards on narrower workspaces and top-aligns them in the wide two-column layout. Site details and action groups wrap independently so long facility names and larger text cannot push controls outside their card.
+
+The brand header stays at the viewport top during scrolling, including account screens. Its measured height offsets sticky desktop navigation, audit review summaries, tour notices and scroll targets. Root overscroll bounce is disabled where supported; normal page scrolling and browser zoom remain available.
+
+Responsive workspace controls reflow rather than hiding or clipping actions. Saved-audit actions, dashboard filters/chart toggles, settings, password fields and administration forms support narrow layouts and enlarged text. Checklist answer cards adapt to their available width and text size using container queries. Keep chart tables in their own horizontal scroll containers when needed. The bottom navigation measures its rendered height with `ResizeObserver`; audit actions and page padding use that height so wrapped navigation labels and device safe areas do not cover content. In short or highly constrained viewports, audit actions stay in normal flow rather than obscuring the checklist. Desktop navigation does not reserve bottom space.
+
 - **Phone-first audits:** answer checklist items, track progress, add notes and capture photos for failed or partial items.
 - **Offline use:** keep drafts and audit data on the device, then resume audits without a connection.
 - **Consistent scoring:** score against versioned rules and preserve the rule set used for each finalized audit.
@@ -84,6 +102,49 @@ The two approved existing-account complimentary grants are bound and verified by
 - **PDF reports:** create reports on-device, including audit details, profile information and photos.
 - **Installable PWA:** cache the app for offline launch and add it to a device home screen.
 - **Optional accounts and sync:** connect to `audex-api` for sign-in, account management and audit uploads.
+- **Optional guided tours:** a first-visit welcome introduces sites, audits, reporting, sync and settings. Choose **Explore on my own** to dismiss it, or use **Help** in the header to replay the introduction or select a focused feature guide at any time. Tours never create or change audit records.
+
+### Guided-tour preferences
+
+Deploy `audex-api` migration V9 and `/api/me/tour` before releasing the web tour. Dismissal and completion are stored per signed-in user and cached per account on the device; offline choices retry on reconnection. Preference errors are shown with a retry action rather than blocking the workspace. Without an API, the preference is device-local. A new device waits for the account preference before showing the welcome. Existing users without a preference are also offered the introduction once. Automatic prompting waits until the Audit page is idle and no audit is open.
+
+Help remains available even when preferences cannot sync. Tours use a keyboard-accessible modal with Escape to exit, progress, Back/Next controls and highlighted workspace areas. Tours switch pages only after the user starts a guide; finish unsaved site/profile edits first. Closing a tour returns to the page from which it was started. Audit drafts remain saved.
+
+### Account administration
+
+Signed-in users can find their account role under **Settings > Account administration**. Admins and the Owner can search the paginated registered-user directory and view administrative history. Admins can suspend/restore ordinary Auditors. Only the Owner can appoint/remove Admins or manage Admin suspensions. Self-modification and Owner modification are prohibited by the API, not just hidden in the interface.
+
+Every change identifies the target user and requires a reason, an explicit confirmation checkbox and the acting administrator's current password. The password is cleared from form state on submission/cancellation and is never stored in local storage, account exports or administrative history. Directory responses do not include passwords, hashes, tokens or other users' audit records. Never enter secrets in reasons. Use HTTPS in production.
+
+Deploy `audex-api` migration V10 first and bootstrap the single Owner with an independently verified existing account UUID using `AUDEX_BOOTSTRAP_OWNER_ID` as described in its README. Account roles do not grant paid access or existing billing-administrator permissions. No user is automatically elevated based on email or billing status.
+
+Administration requires a working server connection; changes are not queued offline. Suspension and role changes revoke the target's server sessions/reset links but cannot remotely erase offline data or cancel subscriptions. Restored users must sign in again. Facility-specific checklists and standards are not changed in this release.
+
+### Facility types, audit scope and standards
+
+AudEx is independent software by Mr. H Digital for healthcare and senior living: facility operators, housekeeping managers, independent auditors and cleaning contractors. Access is not restricted to WPC employees. Product identity is separate from checklist provenance: existing WPC checklist/rule names, internal codes and published definitions remain unchanged, and operational subsets are not independently validated industry-wide standards. Confirm source-material permissions and professional suitability before wider adoption; do not claim regulatory certification.
+
+New report profiles have no assumed person, title or employer. Settings accepts an optional organisation/business byline; this is report text, not a team membership or account role. Existing saved profile values are retained, but profiles without an organisation field no longer acquire an automatic WPC employer; users should enter their own affiliation. New audits copy these details. Existing stored audit author/role strings, snapshots and scores remain untouched; missing historical attribution is labelled "Auditor not recorded" / "Role not recorded" rather than assigned to a named person. Individual plans do not include shared team workspaces or cross-user reporting.
+
+Use **Sites > Facility type** to classify a hospital, clinic, retirement village or other facility. Selecting a classified site or changing facility type before an audit now defaults to its shorter operational checklist. Confirm all areas/services present, choose a **Checklist / audit standard**, and open **Preview checklist** to see its requirements. Areas are selected per audit to account for facilities with services not implied by their type.
+
+| Default operational checklist | Starting checks | Mandatory area |
+| --- | ---: | --- |
+| Clinic | 74 | Consulting rooms |
+| Hospital | 116 | Patient wards |
+| Retirement village | 81 | Residential rooms |
+
+The form shows the live check count and reduction from the full 264-check baseline. Core safety checks and the mandatory primary-area module cannot be removed. Select every additional service present: kitchens, laundry, emergency care, isolation, wards, residential rooms, frail care, shared areas, baths/showers and sluice/bedpan decontamination. Each adds only its mapped checks; overlaps appear once. For example, a clinic with a kitchen has 83 checks. All services together contain 200 unique checks. **These are reduced operational housekeeping reviews, not independently reviewed or certified compliance standards.** The notice appears before starting, in the frozen audit context and in PDFs. The shorter scope omits detailed/repeated low-risk requirements as well as unselected services; excluded checks are not a pass or evidence of whole-facility compliance.
+
+**The full WPC housekeeping baseline remains available (264 checks)** in the checklist selector, and remains the default for unspecified/other facilities. Area selections do not reduce that baseline. The separate hospital/clinic/retirement-village compliance standards remain drafts pending qualified review and cannot be selected. Follow organisational policy and use the full baseline where required; genuine N/A answers still require reasons.
+
+The resolver includes mandatory core requirements and required modules plus selected optional area modules. Scoring, progress, N/A requirements and PDF findings use the audit's own checklist, not every item in the global catalogue. The template, purpose and facility/area context are copied into an immutable audit snapshot at creation; changing a site affects future selection defaults, not existing drafts or finalised records. Existing 264-check drafts are deliberately not shortened in place: start a new draft to use a reduced checklist.
+
+Existing drafts and finalised audits without a snapshot keep the original full WPC baseline. Synced audits download the server's frozen snapshot. Reports include standard name/version, facility and area context and the template notice. Dashboard averages/training comparisons are restricted to one comparable template, scoring rule set and area scope at a time; the exported report identifies that group.
+
+Deploy `audex-api` migration V11 before this frontend. `shared/facility-templates.json`, `shared/template.json` and rule sets must match the API. The server independently resolves the selected standard and rejects unpublished templates, forged/reduced snapshots and answers outside scope. Snapshot/version mismatches are surfaced as sync conflicts; the original local audit remains intact.
+
+To publish a certified/approved facility-specific standard, obtain the approved applicability matrix, sources, core item list, mandatory and optional area modules, scoring review and approval details. Follow the API README's publication procedure and release a new immutable template version. Operational checklists have distinct codes and `purpose: "OPERATIONAL"`; they do not carry invented approver details. Always deploy the matching API catalogue before the frontend. This operational release needs no migration beyond V11.
 
 ## Project layout
 
