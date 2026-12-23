@@ -37,6 +37,7 @@ input[type=checkbox] { width: 20px; height: 20px; }
 
 :root { font-family: system-ui, sans-serif; color: var(--ink); background: var(--bg); }
 body { margin: 0; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 body:has(.app) { isolation: isolate; }
 body:has(.app)::before {
   content: "";
@@ -223,6 +224,17 @@ fieldset.flash { animation: flash 2.2s ease; }
 .btn--wide { width: 100%; }
 .finalbar { position: sticky; bottom: calc(56px + env(safe-area-inset-bottom)); padding: 8px 0; z-index: 4; }
 .confirm { display: grid; gap: 4px; box-shadow: 0 2px 12px rgba(15,42,51,.25); }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
 .confirm p { margin: 0 0 6px; font-size: .9rem; }
 .chip { min-height: 44px; }
 .score__why summary { min-height: 44px; }
@@ -328,6 +340,7 @@ html, body, #root { min-width: 320px; }
     align-content: start;
     max-width: 1600px;
     min-height: 100vh;
+    min-height: 100svh;
     margin: 0 auto;
     padding: 0 32px 32px;
   }
@@ -416,6 +429,7 @@ html, body, #root { min-width: 320px; }
     display: block;
     max-width: 640px;
     min-height: 100vh;
+    min-height: 100svh;
     margin: 0 auto;
     padding: 0 24px 32px;
   }
@@ -438,6 +452,7 @@ html, body, #root { min-width: 320px; }
   width: 100%;
   max-width: none;
   min-height: 100vh;
+  min-height: 100svh;
   margin: 0;
   padding: 0 16px 32px;
 }
